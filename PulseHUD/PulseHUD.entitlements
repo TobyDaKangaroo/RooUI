@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Send Apple events to the two music players and Terminal only. -->
+	<key>com.apple.security.temporary-exception.apple-events</key>
+	<array>
+		<string>com.spotify.client</string>
+		<string>com.apple.Music</string>
+		<string>com.apple.Terminal</string>
+	</array>
+	<!-- Detect Claude Code and whether it is signed in. -->
+	<key>com.apple.security.temporary-exception.files.home-relative-path.read-only</key>
+	<array>
+		<string>/.local/bin/claude</string>
+		<string>/.claude.json</string>
+		<string>/.claude/</string>
+	</array>
+	<key>com.apple.security.temporary-exception.files.absolute-path.read-only</key>
+	<array>
+		<string>/opt/homebrew/bin/claude</string>
+		<string>/usr/local/bin/claude</string>
+		<string>/opt/homebrew/bin/ollama</string>
+		<string>/usr/local/bin/ollama</string>
+		<string>/opt/homebrew/bin/brew</string>
+		<string>/usr/local/bin/brew</string>
+	</array>
+	<!-- The Study Vault: one shared folder that every AI provider and Terminal writes into. -->
+	<key>com.apple.security.temporary-exception.files.home-relative-path.read-write</key>
+	<array>
+		<string>/Library/Application Support/PulseHUD/</string>
+	</array>
+</dict>
+</plist>

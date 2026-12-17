@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "PulseHUD Firefox Bridge",
+  "version": "1.0",
+  "description": "Suspends idle tabs, groups tabs by container and shows tab counts in PulseHUD on this Mac.",
+  "permissions": ["tabs", "contextualIdentities", "cookies", "alarms", "storage"],
+  "background": { "scripts": ["background.js"] },
+  "action": { "default_title": "PulseHUD", "default_popup": "popup.html" },
+  "content_security_policy": { "extension_pages": "script-src 'self'" },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "bridge@pulsehud.local",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": { "required": ["none"] }
+    }
+  }
+}

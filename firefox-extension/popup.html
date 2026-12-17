@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <style>
+    :root { color-scheme: light dark; }
+    body { width: 280px; margin: 0; padding: 14px; font: menu; }
+    h1 { font-size: 14px; margin: 0 0 4px; }
+    p { margin: 4px 0 10px; }
+    button { width: 100%; margin-bottom: 6px; padding: 6px; }
+    textarea { width: 100%; box-sizing: border-box; font: 12px monospace; }
+    .hint { opacity: 0.65; }
+  </style>
+</head>
+<body>
+  <h1>PulseHUD</h1>
+  <p id="status">Checking…</p>
+  <button id="suspend">Suspend Idle Tabs</button>
+  <button id="group">Group by Container</button>
+  <p><label><input type="checkbox" id="auto"> Suspend tabs untouched for 30 minutes</label></p>
+  <p>Container rules, one per line:</p>
+  <textarea id="rules" rows="4" placeholder="github.com = Work&#10;mybank.example = Banking"></textarea>
+  <p class="hint">Rules apply when you group tabs. A matching tab is reopened in its container, which loses its history and anything typed into it.</p>
+  <button id="save">Save Rules</button>
+  <script src="popup.js"></script>
+</body>
+</html>
