@@ -6,3 +6,11 @@ DerivedData/
 *.xcodeproj/xcuserdata/
 *.xcodeproj/project.xcworkspace/xcshareddata/IDEPreferences.plist
 .DS_Store
+
+# Xcode & SwiftPM
+build/
+DerivedData/
+*.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/
+*.xcodeproj/project.xcworkspace/xcshareddata/IDEPreferences.plist
+.DS_Store
