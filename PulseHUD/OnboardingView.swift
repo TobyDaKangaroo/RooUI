@@ -199,6 +199,15 @@ struct OnboardingView: View {
                     OnboardingCard(title: "AI Study Assistant", symbol: "sparkles", status: aiStatus(assistant)) {
                         AssistantSettings(assistant: assistant, compact: true)
                     }
+                    OnboardingCard(title: "Weather", symbol: "cloud.sun", status: ("Optional", .secondary)) {
+                        Toggle("Advanced Weather Metrics", isOn: Binding(
+                            get: { controller.extras.showsAdvancedWeather },
+                            set: { controller.extras.advancedWeather = $0 }
+                        ))
+                        .toggleStyle(.switch)
+                        Text("Adds atmospheric pressure (QNH, hPa) and wind speed (kts) to the weather card.")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
                     OnboardingCard(title: "Daily Load", symbol: "gauge.with.dots.needle.33percent", status: ("Optional", .secondary)) {
                         VStack(alignment: .leading, spacing: 6) {
                             let heavy = Binding(

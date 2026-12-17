@@ -53,6 +53,8 @@ final class CanvasManager {
     @ObservationIgnored private let cache: URL?
     @ObservationIgnored private let send: Send
     @ObservationIgnored private var lastAttempt: Date?
+    /// Read from the Keychain once, so hourly syncs do not ask it again.
+    @ObservationIgnored private var cachedToken: String?
 
     init(
         defaults: UserDefaults = .standard,
@@ -65,7 +67,8 @@ final class CanvasManager {
         self.cache = cache
         self.send = send
         baseAddress = defaults.string(forKey: Self.baseKey) ?? ""
-        let hasSecret = secret.read() != nil
+        cachedToken = secret.read()
+        let hasSecret = cachedToken != nil
         hasToken = hasSecret
         // Tokens saved before this was recorded carry their date in the Keychain.
         tokenSavedAt = hasSecret ? defaults.object(forKey: Self.savedAtKey) as? Date ?? secret.savedDate() : nil
@@ -135,6 +138,7 @@ final class CanvasManager {
                 message = "The token could not be saved in the Keychain."
                 return
             }
+            cachedToken = token
             hasToken = true
             tokenSavedAt = .now
             defaults.set(tokenSavedAt, forKey: Self.savedAtKey)
@@ -148,6 +152,7 @@ final class CanvasManager {
 
     func disconnect() {
         secret.delete()
+        cachedToken = nil
         defaults.removeObject(forKey: Self.baseKey)
         baseAddress = ""
         hasToken = false
@@ -176,7 +181,7 @@ final class CanvasManager {
         lastAttempt = .now
         defer { isSyncing = false }
         // The Keychain can block, so it is read off the main thread.
-        guard let token = await Self.token(in: secret) else { return }
+        guard let token = await accessToken() else { return }
         do {
             let (fetched, listed) = try await Self.fetch(base: base, token: token, send: send)
             // Disconnected or changed while waiting.
@@ -201,6 +206,19 @@ final class CanvasManager {
             if error as? CanvasError == .unauthorized { setRejected(true) }
             message = error.localizedDescription
         }
+    }
+
+    /// The token, from memory after the first read.
+    func accessToken() async -> String? {
+        if let cachedToken { return cachedToken }
+        cachedToken = await Self.token(in: secret)
+        return cachedToken
+    }
+
+    /// For other readers of Canvas that learn the token is refused.
+    func tokenWasRejected() {
+        setRejected(true)
+        message = CanvasError.unauthorized.errorDescription
     }
 
     private func setRejected(_ rejected: Bool) {
@@ -253,7 +271,7 @@ final class CanvasManager {
     }
 
     /// Follows Canvas's `Link` header, but only on the same server.
-    private static func pages<T: Decodable & Sendable>(_ path: String, base: URL, token: String, send: Send) async throws -> [T] {
+    nonisolated static func pages<T: Decodable & Sendable>(_ path: String, base: URL, token: String, send: Send) async throws -> [T] {
         guard var url = URL(string: path, relativeTo: base)?.absoluteURL else { throw CanvasError.badAddress }
         var all: [T] = []
         for _ in 0..<20 {
@@ -285,7 +303,7 @@ final class CanvasManager {
         secret.read()
     }
 
-    static func nextPage(_ header: String?) -> URL? {
+    nonisolated static func nextPage(_ header: String?) -> URL? {
         guard let header else { return nil }
         for part in header.split(separator: ",") where part.contains("rel=\"next\"") {
             if let start = part.firstIndex(of: "<"), let end = part.firstIndex(of: ">"), start < end {

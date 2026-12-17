@@ -284,8 +284,12 @@ private struct PlanRow: View {
                     Button("Remove Study Slot") { controller.scheduler.remove(entry.id) }
                 }
                 Button("Start Sprint") { controller.startSprint(on: entry) }
-                if let url = event?.url, url.scheme == "https" {
-                    Button("Open") { openURL(url) }
+                if let event, let url = event.url, url.scheme == "https" {
+                    if event.source == .pamoja {
+                        PamojaOpenButtons(controller: controller, title: event.title, url: url, hasSubmission: event.kind == .deadline)
+                    } else {
+                        Button("Open") { openURL(url) }
+                    }
                 }
             }
             if let event {

@@ -146,9 +146,18 @@ struct StudyTargetPicker: View {
             .accessibilityAddTraits(isSelected ? .isSelected : [])
 
             if let viewed = target.viewed, let url = target.url, url.scheme == "https" {
-                Button(viewed ? "Viewed" : "View") { openURL(url) }
+                if let event = target.pamojaEvent {
+                    Menu(viewed ? "Viewed" : "View") {
+                        PamojaOpenButtons(controller: controller, title: event.title, url: url, hasSubmission: event.kind == .deadline)
+                    }
+                    .menuStyle(.button)
                     .controlSize(.mini)
-                    .frame(width: 56, alignment: .trailing)
+                    .frame(width: 66, alignment: .trailing)
+                } else {
+                    Button(viewed ? "Viewed" : "View") { openURL(url) }
+                        .controlSize(.mini)
+                        .frame(width: 56, alignment: .trailing)
+                }
             }
         }
         .font(.callout)

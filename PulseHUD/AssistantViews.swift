@@ -331,10 +331,6 @@ struct VaultQuickResume: View {
                 Button("New", systemImage: "plus") { controller.assistant.openGenerator() }
                     .controlSize(.small)
             }
-            if vault.dueDecks.isEmpty, vault.recentExams.isEmpty {
-                Text(vault.hasLoaded ? "Nothing yet. Make a practice exam or a deck of flashcards." : "Loading…")
-                    .font(.callout).foregroundStyle(.secondary)
-            }
             ForEach(vault.dueDecks.prefix(2)) { deck in
                 row(deck.title, "\(deck.dueCount()) due · \(deck.subject)", "rectangle.stack") { controller.assistant.startReview(deck.id) }
             }

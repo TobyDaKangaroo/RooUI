@@ -267,7 +267,11 @@ private struct ManageBacRow: View {
                 .disabled(!canSplit)
             Button("Set as Focus Target") { controller.focusTargetID = event.planID }
             if let url = event.url, url.scheme == "https" {
-                Button("Open in \(event.source.title)") { openURL(url) }
+                if event.source == .pamoja {
+                    PamojaOpenButtons(controller: controller, title: event.title, url: url, hasSubmission: event.kind == .deadline)
+                } else {
+                    Button("Open in \(event.source.title)") { openURL(url) }
+                }
             }
             Button("Mark as Done", action: complete)
         }

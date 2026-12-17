@@ -81,6 +81,18 @@ struct SettingsDrawer: View {
                     }
                 }
 
+                section("Grades") {
+                    Picker("Show class grades as", selection: Binding(
+                        get: { controller.extras.gradeMode },
+                        set: { controller.extras.gradeDisplay = $0.rawValue }
+                    )) {
+                        ForEach(GradeDisplay.allCases) { Text($0.title).tag($0) }
+                    }
+                    .pickerStyle(.segmented)
+                    Text("Percentages, the IB 1 to 7 average, or both. Theory of Knowledge always uses its A to E letters.")
+                        .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                }
+
                 DisclosureGroup("IB Diploma (optional)", isExpanded: $showsIB) {
                     IBControls(controller: controller).padding(.top, 8)
                 }
@@ -110,6 +122,9 @@ struct SettingsDrawer: View {
                     controller.isSetupOpen = true
                 }
                 .help("Calendar feeds and default playlist")
+                Button("Check for Updates…", systemImage: "arrow.down.circle") {
+                    Updates.check()
+                }
                 Button("Re-run First-Time Setup", systemImage: "arrow.counterclockwise") {
                     controller.runFirstTimeSetup()
                 }

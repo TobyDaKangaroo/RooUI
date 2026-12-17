@@ -102,6 +102,7 @@ struct CanvasConnectionFields: View {
                     Button("Sync Now") { Task { await canvas.sync(force: true) } }.disabled(canvas.isSyncing)
                     Button("Remove Token", role: .destructive) {
                         canvas.disconnect()
+                        controller.grades.clear()
                         address = ""
                     }
                 }

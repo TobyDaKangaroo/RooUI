@@ -24,8 +24,10 @@ struct DashboardView: View {
                 if extras.weather || extras.energy {
                     HStack(spacing: 14) {
                         if extras.weather {
-                            WeatherBubble(model: controller.weather)
-                                .glassBubble(glow: .cyan)
+                            WeatherBubble(model: controller.weather, showsAdvanced: extras.showsAdvancedWeather)
+                                .glassBubble(glow: .cyan, padding: 18)
+                                // The battery card gets the room it needs.
+                                .frame(maxWidth: extras.energy ? (extras.showsAdvancedWeather ? 300 : 250) : .infinity)
                                 .appear(hasAppeared, order: 1)
                         }
                         if extras.energy {

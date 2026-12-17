@@ -2,6 +2,7 @@ import SwiftUI
 
 struct WeatherBubble: View {
     let model: WeatherModel
+    var showsAdvanced = false
 
     var body: some View {
         Group {
@@ -35,6 +36,15 @@ struct WeatherBubble: View {
                             .font(.title3)
                             .foregroundStyle(.secondary)
 
+                        if showsAdvanced {
+                            ForEach(advancedLines(weather), id: \.self) { line in
+                                Text(line)
+                                    .font(.callout.weight(.medium))
+                                    .monospacedDigit()
+                                    .lineLimit(1)
+                            }
+                        }
+
                         // Open-Meteo's license asks for attribution.
                         Link("Data: Open-Meteo.com", destination: URL(string: "https://open-meteo.com/")!)
                             .font(.caption2)
@@ -49,5 +59,13 @@ struct WeatherBubble: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
+    }
+
+    /// "QNH 1013 hPa" and "Wind 12 kts". Either line is left out if the service did not send it.
+    private func advancedLines(_ weather: CurrentWeather) -> [String] {
+        var lines: [String] = []
+        if let pressure = weather.pressure { lines.append("QNH \(Int(pressure.rounded())) hPa") }
+        if let wind = weather.windKnots { lines.append("Wind \(Int(wind.rounded())) kts") }
+        return lines
     }
 }

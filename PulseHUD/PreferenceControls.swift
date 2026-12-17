@@ -122,6 +122,10 @@ struct ClutterControls: View {
                 .foregroundStyle(.secondary)
             Group {
                 Toggle("Weather", isOn: $controller.extras.showsWeather)
+                Toggle("Advanced weather metrics (QNH hPa, wind kts)", isOn: Binding(
+                    get: { controller.extras.showsAdvancedWeather },
+                    set: { controller.extras.advancedWeather = $0 }
+                ))
                 Toggle("Battery and energy", isOn: $controller.extras.showsEnergy)
                 Toggle("Music", isOn: $controller.extras.showsMusic)
                 Toggle("Bluetooth devices", isOn: $controller.extras.showsBluetooth)

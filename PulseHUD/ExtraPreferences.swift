@@ -25,6 +25,19 @@ nonisolated struct Milestone: Codable, Equatable, Identifiable, Sendable {
     var isDone = false
 }
 
+nonisolated enum GradeDisplay: String, CaseIterable, Identifiable, Sendable {
+    case percentages, ib, both
+
+    var id: Self { self }
+    var title: String {
+        switch self {
+        case .percentages: "Percentages"
+        case .ib: "IB /7 Average"
+        case .both: "Both"
+        }
+    }
+}
+
 /// Optional IB features and clutter controls. Everything extra starts switched off.
 nonisolated struct ExtraPreferences: Codable, Equatable, Sendable {
     static let key = "extra_preferences"
@@ -42,6 +55,12 @@ nonisolated struct ExtraPreferences: Codable, Equatable, Sendable {
     /// Nil until answered, which keeps Pamoja visible.
     var takesPamoja: Bool?
     var pausesSyncWhenLow: Bool?
+    /// QNH in hPa and wind in knots on the weather card. Nil is off.
+    var advancedWeather: Bool?
+    var showsAdvancedWeather: Bool { advancedWeather == true }
+    /// How class grades read: percentages, IB 1 to 7 averages, or both. Nil is percentages.
+    var gradeDisplay: String?
+    var gradeMode: GradeDisplay { gradeDisplay.flatMap(GradeDisplay.init(rawValue:)) ?? .percentages }
 
     var pamoja: Bool { takesPamoja ?? true }
 

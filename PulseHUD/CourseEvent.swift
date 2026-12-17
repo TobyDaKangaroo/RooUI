@@ -32,6 +32,8 @@ nonisolated struct CourseEvent: Identifiable, Equatable, Sendable {
     let due: Date
     let hasTime: Bool
     let url: URL?
+    /// Words in the feed's description, for the reading estimate.
+    var words = 0
 
     init(_ event: ICalEvent, source: FeedSource = .managebac) {
         id = event.uid
@@ -39,6 +41,7 @@ nonisolated struct CourseEvent: Identifiable, Equatable, Sendable {
         due = event.start
         hasTime = event.hasTime
         url = event.url
+        words = ReadingEstimate.words(inHTML: event.details)
         (subject, title) = Self.split(event.summary)
         // Canvas puts the course in brackets after the title.
         let bracket = event.summary.firstMatch(of: /\[([^\]]+)\]/).map { String($0.1).trimmingCharacters(in: .whitespaces) }

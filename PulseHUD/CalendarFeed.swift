@@ -156,7 +156,7 @@ final class CalendarFeed {
         return components.url
     }
 
-    private static func download(_ url: URL) async throws -> Data {
+    static func download(_ url: URL) async throws -> Data {
         // Ephemeral, so the private feed is never cached to disk.
         let session = URLSession(configuration: .ephemeral)
         defer { session.finishTasksAndInvalidate() }

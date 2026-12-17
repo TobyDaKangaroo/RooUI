@@ -25,6 +25,10 @@ struct StudyModeView: View {
                     } else if showsPicker {
                         StudyTargetPicker(controller: controller, choose: { target in
                             controller.focusTargetID = target.id
+                            // A Pamoja task opens its lesson in the app.
+                            if let event = target.pamojaEvent, let url = target.url, url.scheme == "https" {
+                                controller.openLesson(title: event.title, url: url)
+                            }
                             isChangingTask = false
                         }, chooseVault: { entry in
                             controller.chooseVaultTarget(entry)
@@ -158,6 +162,9 @@ private struct ActiveTaskCard: View {
                     if let viewed = target.viewed {
                         Pill(viewed ? "Viewed" : "Not viewed", color: viewed ? .green : .gray)
                     }
+                    if let minutes = controller.readingMinutes(for: target) {
+                        Pill(ReadingEstimate.label(minutes: minutes), color: .teal)
+                    }
                     if let due = target.entry.due, due < .distantFuture, target.week == nil {
                         Text("Due \(due.formatted(date: .abbreviated, time: .omitted))")
                             .font(.caption)
@@ -166,7 +173,11 @@ private struct ActiveTaskCard: View {
                 }
                 HStack {
                     if let url = target.url, url.scheme == "https" {
-                        Button(openTitle(target), systemImage: "arrow.up.right.square") { openURL(url) }
+                        if let event = target.pamojaEvent {
+                            PamojaOpenMenu(controller: controller, event: event, url: url)
+                        } else {
+                            Button(openTitle(target), systemImage: "arrow.up.right.square") { openURL(url) }
+                        }
                     }
                     Button(doneTitle(target), systemImage: "checkmark.circle") {
                         controller.complete(target.entry)

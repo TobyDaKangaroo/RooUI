@@ -43,7 +43,7 @@ struct PowerBubble: View {
         let status = monitor.status
         let fraction = Double(status.batteryPercent ?? 0) / 100
 
-        HStack(spacing: 24) {
+        HStack(spacing: 18) {
             ZStack {
                 Circle()
                     .stroke(.primary.opacity(0.12), lineWidth: 10)
@@ -57,26 +57,31 @@ struct PowerBubble: View {
                             .foregroundStyle(ringColor(status))
                     }
                     Text(status.batteryPercent.map { "\($0)%" } ?? "AC")
-                        .font(.system(size: 26, weight: .semibold, design: .rounded))
+                        .font(.system(size: 23, weight: .semibold, design: .rounded))
                         .monospacedDigit()
                 }
             }
-            .frame(width: 100, height: 100)
+            .frame(width: 88, height: 88)
             .animation(.spring, value: fraction)
             .accessibilityElement()
             .accessibilityLabel("Battery")
             .accessibilityValue(status.batteryPercent.map { "\($0) percent" } ?? "None")
 
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 6) {
                 if status.isPluggedIn {
+                    // One badge, one line of detail. Neither wraps; the detail shrinks a little before it would.
                     Text(status.speedBadge)
                         .font(.callout.weight(.semibold))
+                        .lineLimit(1)
+                        .fixedSize()
                         .padding(.horizontal, 10)
-                        .padding(.vertical, 4)
+                        .padding(.vertical, 3)
                         .background(ringColor(status).opacity(0.25), in: .capsule)
                     Text(pluggedInLine(status))
-                        .font(.title3)
+                        .font(.callout)
                         .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
                 } else if let percent = status.batteryPercent {
                     // Refreshed each minute so the countdown stays current.
                     TimelineView(.everyMinute) { _ in
@@ -84,9 +89,13 @@ struct PowerBubble: View {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(suggestion.title)
                                 .font(.title3.weight(.medium))
+                                .lineLimit(2)
                             if let detail = suggestion.detail {
                                 Text(detail)
+                                    .font(.callout)
                                     .foregroundStyle(.secondary)
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.75)
                             }
                         }
                     }

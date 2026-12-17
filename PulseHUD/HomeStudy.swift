@@ -9,21 +9,18 @@ struct HomeStudyColumn: View {
     var body: some View {
         let tasks = controller.tasks
 
-        VStack(spacing: 14) {
+        VStack(spacing: 12) {
             UpNextCard(controller: controller)
-                .glassBubble(glow: .indigo, padding: 16)
+                .glassBubble(glow: .indigo, padding: 14)
                 .appear(hasAppeared, order: 1)
             if !tasks.rings.isEmpty {
                 RingsCard(rings: Array(tasks.rings.prefix(6)))
-                    .glassBubble(glow: .purple, padding: 16)
+                    .glassBubble(glow: .purple, padding: 14)
                     .appear(hasAppeared, order: 2)
             }
-            VaultQuickResume(controller: controller)
-                .glassBubble(glow: .teal, padding: 16)
-                .appear(hasAppeared, order: 3)
             if !tasks.countdowns.isEmpty {
                 CountdownsCard(countdowns: tasks.countdowns)
-                    .glassBubble(glow: .pink, padding: 16)
+                    .glassBubble(glow: .pink, padding: 14)
                     .appear(hasAppeared, order: 4)
             }
             Spacer(minLength: 0)
@@ -40,7 +37,7 @@ private struct UpNextCard: View {
         VStack(alignment: .leading, spacing: 8) {
             Label("Up Next", systemImage: "bolt.fill").font(.headline)
             if let next {
-                Text(next.title).font(.title3.weight(.semibold)).lineLimit(2)
+                Text(next.title).font(.headline).lineLimit(1)
                 if let due = next.due, due < .distantFuture {
                     Text("Due \(due.formatted(.relative(presentation: .named)))").font(.callout).foregroundStyle(.secondary)
                 }
@@ -68,7 +65,12 @@ private struct RingsCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Label("This Week", systemImage: "chart.pie").font(.headline)
+            HStack {
+                Label("This Week", systemImage: "chart.pie").font(.headline)
+                Spacer()
+                HStack(spacing: 8) { key("HL", .purple); key("SL", .teal); key("Pamoja", .orange) }
+                    .font(.system(size: 10)).foregroundStyle(.secondary)
+            }
             HStack(spacing: 10) {
                 ForEach(rings) { ring in
                     VStack(spacing: 3) {
@@ -87,10 +89,6 @@ private struct RingsCard: View {
                     .accessibilityLabel("\(ring.label), \(ring.done) of \(ring.total) done")
                 }
             }
-            HStack(spacing: 10) {
-                key("HL", .purple); key("SL", .teal); key("Pamoja", .orange)
-            }
-            .font(.system(size: 10)).foregroundStyle(.secondary)
         }
     }
 

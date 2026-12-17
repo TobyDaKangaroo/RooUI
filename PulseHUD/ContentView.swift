@@ -90,19 +90,35 @@ struct MainHUDView: View {
                 .animation(.easeOut(duration: 0.2), value: hasAppeared)
                 .accessibilityHidden(true)
 
-            Group {
-                if controller.isPlannerOpen {
-                    PlannerView(controller: controller)
-                        .transition(.scale(scale: 0.96).combined(with: .opacity))
-                } else if controller.isStudyMode {
-                    StudyModeView(controller: controller)
-                        .transition(.scale(scale: 0.94).combined(with: .opacity))
-                } else {
-                    DashboardView(controller: controller, hasAppeared: hasAppeared)
-                        .transition(.scale(scale: 1.04).combined(with: .opacity))
+            // The lesson browser sits beside the HUD, which stays usable.
+            HStack(alignment: .top, spacing: 14) {
+                Group {
+                    if controller.isPlannerOpen {
+                        PlannerView(controller: controller)
+                            .transition(.scale(scale: 0.96).combined(with: .opacity))
+                    } else if controller.isStudyMode {
+                        StudyModeView(controller: controller)
+                            .transition(.scale(scale: 0.94).combined(with: .opacity))
+                    } else if controller.hudMode == .school {
+                        SchoolView(controller: controller, hasAppeared: hasAppeared)
+                            .padding(.top, 44)
+                            .transition(.scale(scale: 1.04).combined(with: .opacity))
+                    } else {
+                        DashboardView(controller: controller, hasAppeared: hasAppeared)
+                            .padding(.top, 44)
+                            .transition(.scale(scale: 1.04).combined(with: .opacity))
+                    }
+                }
+                .frame(maxWidth: 1260, maxHeight: controller.isStudyMode || controller.isPlannerOpen ? 780 : 696)
+                if let page = controller.lessonPage {
+                    LessonBrowserView(controller: controller, page: page)
+                        .id(page.url)
+                        .frame(width: 540)
+                        .frame(maxHeight: 780)
+                        .transition(.move(edge: .trailing).combined(with: .opacity))
                 }
             }
-            .frame(maxWidth: 1260, maxHeight: controller.isStudyMode || controller.isPlannerOpen ? 780 : 696)
+            .animation(.spring(response: 0.4, dampingFraction: 0.85), value: controller.hudMode)
             .padding(.horizontal, 40)
             .padding(.vertical, 24)
             .padding(controller.screenInsets)
@@ -118,9 +134,17 @@ struct MainHUDView: View {
             .padding(controller.screenInsets)
             .appear(hasAppeared, order: 3)
 
+            if !controller.isStudyMode, !controller.isPlannerOpen {
+                ModeSwitcher(controller: controller)
+                    .padding(.top, 24)
+                    .padding(controller.screenInsets)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                    .appear(hasAppeared, order: 0)
+            }
+
             if !controller.isSetupOpen, let warning = controller.tokenWarning {
                 TokenWarningPill(controller: controller, text: warning)
-                    .padding(.top, 24)
+                    .padding(.top, 70)
                     .padding(controller.screenInsets)
                     .frame(maxWidth: .infinity)
             }
@@ -160,6 +184,7 @@ struct MainHUDView: View {
             }
         }
         .animation(.spring(response: 0.4, dampingFraction: 0.85), value: controller.isSettingsOpen)
+        .animation(.spring(response: 0.4, dampingFraction: 0.85), value: controller.lessonPage)
         .overlay(alignment: .bottomTrailing) {
             shortcutPill
                 .opacity(controller.isSettingsOpen ? 0 : 1)
@@ -196,6 +221,7 @@ struct MainHUDView: View {
                 let maxAge = CanvasManager.maxAge * (controller.isSavingPower ? 2 : 1)
                 if controller.extras.pamoja, !controller.isSyncPaused {
                     await controller.canvas.syncIfStale(maxAge: maxAge)
+                    await controller.grades.syncIfDue()
                 }
                 try? await Task.sleep(for: .seconds(maxAge))
             }

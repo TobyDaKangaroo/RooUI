@@ -6,6 +6,7 @@ nonisolated struct CanvasCourse: Codable, Equatable, Sendable {
     var id: Int
     var name: String?
     var course_code: String?
+    var grading_standard_id: Int?
 }
 
 nonisolated struct CanvasItem: Codable, Equatable, Sendable, Identifiable {

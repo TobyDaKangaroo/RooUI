@@ -15,6 +15,14 @@ final class PanelController {
 
     var isStudyMode = false
     var isSettingsOpen = false
+    var hudMode = HUDMode(rawValue: UserDefaults.standard.string(forKey: "hudMode") ?? "") ?? .home {
+        didSet { UserDefaults.standard.set(hudMode.rawValue, forKey: "hudMode") }
+    }
+    let schoolCalendar = SchoolCalendar()
+    /// The page open in the in-app lesson browser.
+    var lessonPage: LessonPage?
+    /// Reading minutes learned from lesson pages the student opened, by address.
+    private(set) var readingMinutes = UserDefaults.standard.dictionary(forKey: "readingMinutes") as? [String: Int] ?? [:]
     var isSetupOpen = false
     /// True until the first-launch setup has been finished or skipped.
     var isOnboarding: Bool { FirstLaunch.isNeeded() }
@@ -170,6 +178,15 @@ final class PanelController {
     let pamoja = CalendarFeed(source: .pamoja)
     let scheduler = StudyScheduler()
     let canvas = CanvasManager()
+    @ObservationIgnored private(set) lazy var grades: GradesStore = {
+        let store = GradesStore(source: { [canvas] in
+            guard canvas.isConfigured, !canvas.tokenRejected, let base = URL(string: canvas.baseAddress),
+                  let token = await canvas.accessToken() else { return nil }
+            return (base, token)
+        }, fetch: GradesStore.canvasFetch())
+        store.onUnauthorized = { [canvas] in canvas.tokenWasRejected() }
+        return store
+    }()
     let firefox = FirefoxBridgeManager()
     let displayAwake = DisplayAwake()
 
@@ -430,6 +447,7 @@ final class PanelController {
             hasStartedServices = true
             feeds.forEach { $0.start() }
             firefox.start()
+            grades.start()
         }
         if isVisible { startMinuteLoop() }
     }
@@ -456,6 +474,8 @@ final class PanelController {
     func handleEscape() {
         if isOnboarding {
             hide()
+        } else if lessonPage != nil {
+            lessonPage = nil
         } else if assistant.reviewDeck != nil {
             assistant.reviewDeck = nil
         } else if assistant.request != nil {
@@ -582,11 +602,41 @@ final class PanelController {
     }
 
     /// - Parameter restoringFocus: Pass `false` when another app is about to take focus.
+    func openLesson(title: String, url: URL) {
+        guard url.scheme == "https" else { return }
+        lessonPage = LessonPage(title: title, url: url)
+    }
+
+    /// Opens ManageBac in the side panel, at the school address taken from the ManageBac calendar link.
+    func openManageBac() {
+        guard let host = manageBac.host, host.contains("managebac"), let url = URL(string: "https://\(host)/") else {
+            grades.noteManageBac("Save your ManageBac calendar link under Setup / Sources first, so PulseHUD knows your school's address.")
+            return
+        }
+        lessonPage = LessonPage(title: "ManageBac", url: url, isManageBac: true)
+    }
+
+    func recordReading(url: URL, words: Int) {
+        guard let minutes = ReadingEstimate.minutes(words: words), readingMinutes[url.absoluteString] != minutes else { return }
+        readingMinutes[url.absoluteString] = minutes
+        // Kept short: the oldest guesses are not worth the space.
+        if readingMinutes.count > 400 { readingMinutes = Dictionary(uniqueKeysWithValues: Array(readingMinutes.prefix(300))) }
+        UserDefaults.standard.set(readingMinutes, forKey: "readingMinutes")
+    }
+
+    /// Reading time for a task: from its description if it has one, else from the lesson page once opened.
+    func readingMinutes(for target: StudyTarget) -> Int? {
+        if let event = target.pamojaEvent ?? { if case .course(let event) = target.entry { event } else { nil } }(),
+           let minutes = ReadingEstimate.minutes(words: event.words) { return minutes }
+        return target.url.flatMap { readingMinutes[$0.absoluteString] }
+    }
+
     func hide(restoringFocus: Bool = true) {
         minuteLoop?.cancel()
         panel?.orderOut(nil)
         isVisible = false
         isSettingsOpen = false
+        lessonPage = nil
 
         // Give the keyboard back to the app that had it before the HUD opened.
         if restoringFocus, NSApp.isActive, let previousApp {

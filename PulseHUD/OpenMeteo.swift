@@ -4,6 +4,9 @@ struct CurrentWeather {
     let temperature: Measurement<UnitTemperature>
     let code: Int
     let isDay: Bool
+    /// Pressure reduced to sea level, in hPa. Close to the QNH pilots use.
+    var pressure: Double?
+    var windKnots: Double?
 
     /// Text for a WMO weather interpretation code, as used by Open-Meteo.
     var condition: String {
@@ -46,6 +49,8 @@ enum OpenMeteo {
             let temperature_2m: Double
             let weather_code: Int
             let is_day: Int
+            let pressure_msl: Double?
+            let wind_speed_10m: Double?
         }
         let current: Current
     }
@@ -59,7 +64,8 @@ enum OpenMeteo {
         components.queryItems = [
             URLQueryItem(name: "latitude", value: latitude.formatted(coordinate)),
             URLQueryItem(name: "longitude", value: longitude.formatted(coordinate)),
-            URLQueryItem(name: "current", value: "temperature_2m,weather_code,is_day"),
+            URLQueryItem(name: "current", value: "temperature_2m,weather_code,is_day,pressure_msl,wind_speed_10m"),
+            URLQueryItem(name: "wind_speed_unit", value: "kn"),
         ]
 
         let (data, response) = try await URLSession.shared.data(from: components.url!)
@@ -71,7 +77,9 @@ enum OpenMeteo {
         return CurrentWeather(
             temperature: Measurement(value: current.temperature_2m, unit: .celsius),
             code: current.weather_code,
-            isDay: current.is_day == 1
+            isDay: current.is_day == 1,
+            pressure: current.pressure_msl,
+            windKnots: current.wind_speed_10m
         )
     }
 }
